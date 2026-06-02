@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EconoVida · Mapa de Sesiones · TFM Cristina Gualda García</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --viu:#F26522;
+  --viu2:#d44f10;
+  --viu-light:#FEE8D6;
+  --viu-pale:#FFF5EF;
+  --dark:#1A0A00;
+  --dark2:#2D1500;
+  --text:#1A0A00;
+  --muted:#8A6555;
+  --border:#F0D5C5;
+  --white:#FFFFFF;
+  --verde:#2D8653;
+  --azul:#1A5C9E;
+  --morado:#7B3FA0;
+  --dorado:#C17E1A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--viu-pale);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* GRAIN TEXTURE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+
+/* HERO */
+.hero{background:var(--viu);position:relative;overflow:hidden;padding:60px 40px 80px}
+.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:60px;background:var(--viu-pale);clip-path:ellipse(55% 100% at 50% 100%)}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:12px}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,72px);font-weight:900;color:white;line-height:1.05;margin-bottom:8px}
+.hero-title span{font-style:italic;opacity:.85}
+.hero-sub{font-size:16px;color:rgba(255,255,255,.75);font-weight:300;margin-top:12px;max-width:600px;line-height:1.6}
+.hero-meta{display:flex;gap:24px;margin-top:28px;flex-wrap:wrap}
+.hero-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:7px 18px;font-size:12px;color:white;font-weight:500;backdrop-filter:blur(10px)}
+.hero-deco{position:absolute;right:-60px;top:-40px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.hero-deco2{position:absolute;right:40px;top:20px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+
+/* STATS BAR */
+.stats-bar{background:white;border-bottom:1px solid var(--border);padding:20px 40px}
+.stats-inner{max-width:1200px;margin:0 auto;display:flex;gap:40px;align-items:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--viu);line-height:1}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.stats-divider{width:1px;height:40px;background:var(--border)}
+
+/* LEGEND */
+.legend{max-width:1200px;margin:32px auto 0;padding:0 40px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legend-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-right:4px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+
+/* SEMANAS */
+.semanas{max-width:1200px;margin:0 auto;padding:32px 40px 60px}
+.semana-block{margin-bottom:36px}
+.semana-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.semana-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* SESION CARDS */
+.sesiones-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+
+.scard{background:white;border-radius:16px;border:1.5px solid var(--border);overflow:hidden;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;box-shadow:0 2px 8px rgba(242,101,34,.06)}
+.scard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(242,101,34,.15);border-color:var(--viu)}
+.scard.mision .scard-strip{background:var(--verde)}
+.scard.repaso .scard-strip{background:var(--azul)}
+.scard.cierre .scard-strip{background:var(--morado)}
+.scard.base .scard-strip{background:var(--viu)}
+
+.scard-strip{height:4px;width:100%}
+.scard-inner{padding:18px 20px}
+.scard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.scard-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--border);line-height:1}
+.scard-tipo{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 10px;border-radius:10px}
+.tipo-base{background:var(--viu-light);color:var(--viu2)}
+.tipo-mision{background:#D4EDDA;color:#1A5C30}
+.tipo-repaso{background:#D6EAF8;color:#1A4A7A}
+.tipo-cierre{background:#E8DAEF;color:#5C2A80}
+.scard-titulo{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.3}
+.scard-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.scard-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.scard-tiempo{font-size:11px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:4px}
+.scard-pts{font-size:11px;font-weight:700;padding:2px 10px;border-radius:8px}
+.pts-si{background:var(--viu-light);color:var(--viu2)}
+.pts-no{background:#F5F5F5;color:#999}
+.scard-recursos{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.rec-chip{font-size:10px;background:var(--viu-pale);color:var(--viu2);border-radius:6px;padding:2px 8px;border:1px solid var(--border);font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,10,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:white;border-radius:20px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto;position:relative;transform:translateY(20px);transition:transform .3s;box-shadow:0 24px 80px rgba(26,10,0,.25)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-strip{height:6px;border-radius:20px 20px 0 0}
+.modal-body{padding:28px 32px}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--viu-pale);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:background .2s}
+.modal-close:hover{background:var(--viu-light)}
+.modal-num{font-family:'Playfair Display',serif;font-size:13px;color:var(--muted);margin-bottom:4px}
+.modal-titulo{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.2}
+.modal-badges{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.modal-section{margin-bottom:18px}
+.modal-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--viu);margin-bottom:8px}
+.modal-text{font-size:13px;color:var(--text);line-height:1.7}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.modal-item{background:var(--viu-pale);border-radius:10px;padding:10px 12px}
+.modal-item label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:3px}
+.modal-item p{font-size:12px;color:var(--text);line-height:1.5;font-weight:500}
+.modal-obj-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.modal-obj-list li{display:flex;gap:8px;font-size:13px;color:var(--text);line-height:1.5}
+.modal-obj-list li::before{content:'→';color:var(--viu);font-weight:700;flex-shrink:0}
+.modal-rec-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.modal-rec{background:var(--viu-light);color:var(--viu2);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600}
+
+/* FOOTER */
+.footer{background:var(--viu);padding:28px 40px;text-align:center}
+.footer p{color:rgba(255,255,255,.7);font-size:12px}
+.footer strong{color:white}
+
+@media(max-width:700px){
+  .hero{padding:40px 20px 60px}
+  .semanas{padding:20px 20px 40px}
+  .stats-bar{padding:16px 20px}
+  .stats-inner{gap:20px}
+  .legend{padding:0 20px}
+  .sesiones-row{grid-template-columns:1fr}
+  .modal-body{padding:20px}
+  .modal-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-deco"></div>
+  <div class="hero-deco2"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Trabajo de Fin de Máster · VIU 2024–2025</div>
+    <h1 class="hero-title">Econo<span>Vida</span><br>Mapa de sesiones</h1>
+    <p class="hero-sub">Propuesta de intervención gamificada para el Taller de Emprendimiento y Finanzas Personales en 3.º de ESO · IES Miguel Hernández, Ocaña (Toledo)</p>
+    <div class="hero-meta">
+      <span class="hero-badge">Cristina Gualda García</span>
+      <span class="hero-badge">Máster en TIC Aplicadas a la Educación</span>
+      <span class="hero-badge">Universidad Internacional de Valencia</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Sesiones</div></div>
+    <div class="stats-divider"></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Misiones</div></div>
+    <div class="stats-divider"></div>
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">Familias ficticias</div></div>
+    <div class="stats-divider"></div>
+    <div class="stat"><div class="stat-num">600</div><div class="stat-label">Minutos de intervención</div></div>
+    <div class="stats-divider"></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Semanas</div></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-label">Tipo de sesión:</span>
+  <span class="leg-item"><span class="leg-dot" style="background:var(--viu)"></span>Contenido base</span>
+  <span class="leg-item"><span class="leg-dot" style="background:var(--verde)"></span>Misión (evaluable)</span>
+  <span class="leg-item"><span class="leg-dot" style="background:var(--azul)"></span>Repaso / consolidación</span>
+  <span class="leg-item"><span class="leg-dot" style="background:var(--morado)"></span>Cierre y exposición</span>
+</div>
+
+<!-- SESIONES -->
+<div class="semanas">
+
+  <!-- SEM 1 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 1 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard base" onclick="abrirModal(1)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">01</div>
+            <span class="scard-tipo tipo-base">Arranque</span>
+          </div>
+          <div class="scard-titulo">Bienvenidos a EconoVida</div>
+          <div class="scard-sub">Presentación del proyecto, formación de equipos y asignación de familias ficticias.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Canva</span>
+            <span class="rec-chip">Ficha perfil familiar</span>
+            <span class="rec-chip">Excel ranking</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard base" onclick="abrirModal(2)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">02</div>
+            <span class="scard-tipo tipo-base">Contenido</span>
+          </div>
+          <div class="scard-titulo">El presupuesto familiar</div>
+          <div class="scard-sub">Ingresos, gastos fijos, variables y saldo disponible. Cada familia calcula su margen real.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Gamma</span>
+            <span class="rec-chip">Ficha presupuesto</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEM 2 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 2 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard mision" onclick="abrirModal(3)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">03</div>
+            <span class="scard-tipo tipo-mision">Misión 1</span>
+          </div>
+          <div class="scard-titulo">Gestores del Imprevisto</div>
+          <div class="scard-sub">Cada equipo recibe un imprevisto económico y debe tomar una decisión justificada con recursos limitados.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Tarjeta imprevisto</span>
+            <span class="rec-chip">Ficha respuesta</span>
+            <span class="rec-chip">Rúbrica</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-si">★ Evaluable</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard base" onclick="abrirModal(4)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">04</div>
+            <span class="scard-tipo tipo-base">Contenido</span>
+          </div>
+          <div class="scard-titulo">Necesidad o deseo</div>
+          <div class="scard-sub">Análisis de decisiones de consumo. ¿Qué diferencia una necesidad de un deseo en el contexto de cada familia?</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Gamma</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEM 3 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 3 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard base" onclick="abrirModal(5)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">05</div>
+            <span class="scard-tipo tipo-base">Contenido</span>
+          </div>
+          <div class="scard-titulo">Derechos del consumidor</div>
+          <div class="scard-sub">Garantía legal, devolución y reclamación formal. Recurso HTML interactivo con casos por familia.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">HTML interactivo</span>
+            <span class="rec-chip">GitHub</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard mision" onclick="abrirModal(6)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">06</div>
+            <span class="scard-tipo tipo-mision">Misión 2</span>
+          </div>
+          <div class="scard-titulo">Consumidores con Derechos</div>
+          <div class="scard-sub">Cada equipo recibe un caso de consumo real y redacta una reclamación formal para su familia ficticia.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Ficha misión 2</span>
+            <span class="rec-chip">Hoja reclamación</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-si">★ Evaluable</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEM 4 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 4 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard base" onclick="abrirModal(7)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">07</div>
+            <span class="scard-tipo tipo-base">Contenido</span>
+          </div>
+          <div class="scard-titulo">Estrategias publicitarias</div>
+          <div class="scard-sub">Las 5 técnicas de persuasión publicitaria más frecuentes. Análisis de anuncios reales por equipos.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Gamma</span>
+            <span class="rec-chip">Selección anuncios</span>
+            <span class="rec-chip">Ficha análisis</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard mision" onclick="abrirModal(8)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">08</div>
+            <span class="scard-tipo tipo-mision">Misión 3</span>
+          </div>
+          <div class="scard-titulo">Analistas del Mercado</div>
+          <div class="scard-sub">Cada equipo evalúa una oferta comercial real asignada a su familia y decide si conviene aceptarla.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Ficha misión 3</span>
+            <span class="rec-chip">Oferta por familia</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-si">★ Evaluable</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEM 5 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 5 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard base" onclick="abrirModal(9)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">09</div>
+            <span class="scard-tipo tipo-base">Contenido</span>
+          </div>
+          <div class="scard-titulo">Consumo responsable y ODS</div>
+          <div class="scard-sub">Hábitos de consumo sostenible y vinculación con los Objetivos de Desarrollo Sostenible.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Gamma</span>
+            <span class="rec-chip">Ficha reflexión ODS</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard repaso" onclick="abrirModal(10)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">10</div>
+            <span class="scard-tipo tipo-repaso">Repaso</span>
+          </div>
+          <div class="scard-titulo">Kahoot! EconoVida</div>
+          <div class="scard-sub">Quiz de repaso gamificado con 30 preguntas sobre todos los contenidos trabajados en las sesiones anteriores.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Kahoot!</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-no">Sin puntuación</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEM 6 -->
+  <div class="semana-block">
+    <div class="semana-label">Semana 6 · Octubre</div>
+    <div class="sesiones-row">
+
+      <div class="scard mision" onclick="abrirModal(11)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">11</div>
+            <span class="scard-tipo tipo-mision">Misión Final</span>
+          </div>
+          <div class="scard-titulo">Plan de Consumo Responsable</div>
+          <div class="scard-sub">Cada equipo diseña el plan de consumo responsable de su familia y prepara la exposición final.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Ficha misión final</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-si">★ Evaluable</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scard cierre" onclick="abrirModal(12)">
+        <div class="scard-strip"></div>
+        <div class="scard-inner">
+          <div class="scard-top">
+            <div class="scard-num">12</div>
+            <span class="scard-tipo tipo-cierre">Cierre</span>
+          </div>
+          <div class="scard-titulo">Misión completada</div>
+          <div class="scard-sub">Exposiciones por equipos, coevaluación entre pares, ranking final y ceremonia de entrega de insignias.</div>
+          <div class="scard-recursos">
+            <span class="rec-chip">Presentación Genially</span>
+            <span class="rec-chip">Rúbrica coevaluación</span>
+            <span class="rec-chip">Insignias</span>
+          </div>
+          <div class="scard-footer">
+            <span class="scard-tiempo">⏱ 50 min</span>
+            <span class="scard-pts pts-si">★ Evaluable</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p><strong>EconoVida</strong> · Propuesta de intervención gamificada · TFM Cristina Gualda García · Máster en TIC Aplicadas a la Educación · Universidad Internacional de Valencia · 2024–2025</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="cerrarModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-strip" id="modal-strip"></div>
+    <div class="modal-body">
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+      <div class="modal-num" id="m-num"></div>
+      <div class="modal-titulo" id="m-titulo"></div>
+      <div class="modal-badges" id="m-badges"></div>
+      <div class="modal-section">
+        <div class="modal-section-title">Descripción</div>
+        <div class="modal-text" id="m-desc"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Objetivos</div>
+        <ul class="modal-obj-list" id="m-objs"></ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-grid" id="m-grid"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Recursos didácticos</div>
+        <div class="modal-rec-row" id="m-recs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var sesiones = {
+  1:{titulo:'Sesión 1 · Bienvenidos a EconoVida',color:'#F26522',tipo:'Arranque',
+    desc:'La primera sesión establece el contrato narrativo que sostendrá toda la intervención. El docente presenta EconoVida como un proyecto en el que cinco familias ficticias deben tomar decisiones económicas reales durante seis semanas. Se forman los equipos, se asignan las familias y se explican las reglas del ranking.',
+    objs:['Presentar la narrativa y las reglas de EconoVida','Formar los cinco equipos de trabajo','Asignar cada familia ficticia a su equipo','Activar la motivación intrínseca desde el primer día'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Gran grupo → pequeños grupos'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 1 · Octubre'}],
+    recs:['Presentación Canva (Anexo A, Fig. 1)','Ficha perfil familiar (Anexo B, Fig. 2)','Hoja seguimiento Excel (Anexo C, Fig. 3)']},
+  2:{titulo:'Sesión 2 · El presupuesto familiar',color:'#F26522',tipo:'Contenido',
+    desc:'El alumnado aprende a identificar y clasificar los ingresos y gastos de una familia. Cada equipo aplica los conceptos al perfil económico de su familia ficticia, calculando el saldo disponible real y reflexionando sobre qué se puede hacer con ese margen.',
+    objs:['Distinguir ingresos y gastos fijos, variables y esporádicos','Calcular el saldo mensual disponible de la familia asignada','Identificar posibles áreas de ahorro o riesgo económico'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Gran grupo + pequeño grupo'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 1 · Octubre'}],
+    recs:['Presentación Gamma (Anexo D, Fig. 4)','Ficha presupuesto familiar (Anexo E, Fig. 5)']},
+  3:{titulo:'Sesión 3 · Misión 1 — Gestores del Imprevisto',color:'#2D8653',tipo:'Misión 1 — Evaluable',
+    desc:'Primera misión de EconoVida. Cada equipo recibe una tarjeta de imprevisto económico asignada a su familia ficticia — una avería, un gasto médico inesperado, una bajada de ingresos — y debe tomar una decisión argumentada con los recursos disponibles.',
+    objs:['Aplicar el análisis presupuestario a una situación real de imprevisto','Tomar una decisión económica justificada bajo presión','Argumentar la decisión por escrito con criterios económicos'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Pequeño grupo'},{l:'Puntuación',v:'Evaluable — ranking'},{l:'Semana',v:'Semana 2 · Octubre'}],
+    recs:['Tarjeta imprevisto (Anexo F, Fig. 6)','Ficha respuesta Misión 1 (Anexo G, Fig. 7)','Rúbrica evaluación (Anexo H, Fig. 8)']},
+  4:{titulo:'Sesión 4 · Necesidad o deseo',color:'#F26522',tipo:'Contenido',
+    desc:'Sesión de contenido centrada en la distinción entre necesidad y deseo como criterio básico de decisión económica. El alumnado analiza casos de consumo reales y los aplica al contexto de su familia ficticia, aprendiendo a categorizar el gasto antes de tomar decisiones.',
+    objs:['Distinguir necesidad de deseo con criterios económicos','Aplicar la distinción a casos de consumo cotidianos','Relacionar el concepto con las decisiones de la familia asignada'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Gran grupo + debate'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 2 · Octubre'}],
+    recs:['Presentación Gamma (Anexo I, Fig. 9)']},
+  5:{titulo:'Sesión 5 · Derechos del consumidor',color:'#F26522',tipo:'Contenido',
+    desc:'El alumnado trabaja los tres derechos básicos del consumidor —garantía legal, devolución y reclamación formal— a través de un recurso HTML interactivo con casos específicos para cada familia ficticia. El recurso tiene feedback inmediato y avance progresivo en dificultad.',
+    objs:['Conocer los derechos básicos del consumidor en España','Identificar qué derecho aplica en cada situación de consumo','Localizar los canales de reclamación disponibles'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Individual o pareja'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 3 · Octubre'}],
+    recs:['Recurso HTML interactivo (Anexo J, Fig. 10) · GitHub']},
+  6:{titulo:'Sesión 6 · Misión 2 — Consumidores con Derechos',color:'#2D8653',tipo:'Misión 2 — Evaluable',
+    desc:'Segunda misión. Cada equipo recibe un caso de consumo real asignado a su familia y debe redactar una reclamación formal aplicando los derechos trabajados en la sesión anterior. Se trabaja con el modelo oficial de hoja de reclamaciones.',
+    objs:['Redactar una reclamación formal fundamentada','Identificar el derecho del consumidor que aplica al caso','Argumentar la reclamación con criterios legales y económicos'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Pequeño grupo'},{l:'Puntuación',v:'Evaluable — ranking'},{l:'Semana',v:'Semana 3 · Octubre'}],
+    recs:['Ficha Misión 2 (Anexo K, Fig. 11)','Hoja reclamación (Anexo L, Fig. 12)']},
+  7:{titulo:'Sesión 7 · Estrategias publicitarias',color:'#F26522',tipo:'Contenido',
+    desc:'El docente presenta las cinco técnicas de persuasión publicitaria más frecuentes mediante una presentación Gamma. Cada equipo analiza anuncios reales asignados a su familia usando la ficha de análisis. La sesión cierra con un debate sobre cómo esas técnicas podrían influir en las decisiones de cada familia.',
+    objs:['Identificar las cinco técnicas de persuasión publicitaria','Analizar anuncios reales aplicando los criterios trabajados','Relacionar las estrategias publicitarias con decisiones de gasto'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Gran grupo + pequeño grupo'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 4 · Octubre'}],
+    recs:['Presentación Gamma (Anexo L, Fig. 12)','Selección anuncios (Anexo M, Fig. 13)','Ficha análisis (Anexo N, Fig. 14)']},
+  8:{titulo:'Sesión 8 · Misión 3 — Analistas del Mercado',color:'#2D8653',tipo:'Misión 3 — Evaluable',
+    desc:'Tercera misión. Cada equipo recibe una oferta comercial real asignada a su familia —seguro, tarjeta, reforma, pack de eficiencia energética— y debe analizarla con criterio económico, detectar las técnicas publicitarias que usa y decidir si conviene aceptarla o rechazarla, justificando la decisión.',
+    objs:['Analizar una oferta comercial real con criterio económico','Detectar las técnicas publicitarias en la presentación de la oferta','Decidir si la oferta conviene a la familia y justificarlo con argumentos'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Pequeño grupo'},{l:'Puntuación',v:'Evaluable — ranking'},{l:'Semana',v:'Semana 4 · Octubre'}],
+    recs:['Ficha Misión 3 (Anexo O, Fig. 15)','Oferta específica por familia']},
+  9:{titulo:'Sesión 9 · Consumo responsable y ODS',color:'#F26522',tipo:'Contenido',
+    desc:'Sesión de contenido centrada en los hábitos de consumo sostenible y su vinculación con los Objetivos de Desarrollo Sostenible de la Agenda 2030. El alumnado reflexiona sobre los patrones de consumo de su familia ficticia y propone cambios orientados hacia un modelo más responsable.',
+    objs:['Identificar hábitos de consumo sostenible aplicables al hogar','Vincular las decisiones de consumo con los ODS pertinentes','Proponer mejoras en el patrón de consumo de la familia asignada'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Gran grupo + pequeño grupo'},{l:'Puntuación',v:'No evaluable'},{l:'Semana',v:'Semana 5 · Octubre'}],
+    recs:['Presentación Gamma (Anexo P, Fig. 16)','Ficha reflexión ODS (Anexo Q, Fig. 17)']},
+  10:{titulo:'Sesión 10 · Kahoot! EconoVida',color:'#1A5C9E',tipo:'Repaso',
+    desc:'Sesión de repaso gamificado con el Kahoot! de EconoVida, que incluye 30 preguntas sobre todos los contenidos trabajados a lo largo del proyecto. La sesión tiene un doble objetivo: consolidar el conocimiento antes de la misión final y mantener el componente lúdico del proyecto hasta el cierre.',
+    objs:['Repasar los contenidos de todas las sesiones anteriores','Identificar las áreas de mayor dificultad antes de la misión final','Mantener la motivación y el componente lúdico en la recta final'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Individual (puntuación por equipos)'},{l:'Puntuación',v:'No evaluable para ranking'},{l:'Semana',v:'Semana 5 · Octubre'}],
+    recs:['Kahoot! EconoVida (Anexo R, Fig. 18) · 30 preguntas']},
+  11:{titulo:'Sesión 11 · Misión Final — Plan de Consumo Responsable',color:'#2D8653',tipo:'Misión Final — Evaluable',
+    desc:'Misión final de EconoVida. Cada equipo diseña el Plan de Consumo Responsable de su familia ficticia integrando todos los contenidos trabajados: presupuesto, derechos del consumidor, análisis publicitario y consumo sostenible. El plan se prepara para ser expuesto en la sesión 12.',
+    objs:['Integrar todos los contenidos trabajados en un plan coherente','Diseñar un plan de consumo responsable y sostenible para la familia','Preparar la exposición oral del plan para la sesión de cierre'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Pequeño grupo'},{l:'Puntuación',v:'Evaluable — ranking'},{l:'Semana',v:'Semana 6 · Octubre'}],
+    recs:['Ficha Misión Final (Anexo S, Fig. 19)']},
+  12:{titulo:'Sesión 12 · Misión completada — Cierre',color:'#7B3FA0',tipo:'Cierre y exposición',
+    desc:'Sesión de cierre de EconoVida. Los cinco equipos exponen su Plan de Consumo Responsable ante el grupo. El resto del alumnado evalúa cada exposición con la rúbrica de coevaluación. Al final de la sesión se revela el ranking final y se celebra la ceremonia de entrega de insignias.',
+    objs:['Presentar el Plan de Consumo Responsable ante el grupo','Evaluar las exposiciones de los demás equipos con criterio','Cerrar el proyecto con una reflexión sobre lo aprendido'],
+    grid:[{l:'Duración',v:'50 minutos'},{l:'Agrupamiento',v:'Exposición en gran grupo'},{l:'Puntuación',v:'Evaluable — coevaluación'},{l:'Semana',v:'Semana 6 · Octubre'}],
+    recs:['Presentación Genially','Rúbrica coevaluación (Anexo T, Fig. 20)','Insignias EconoVida (Anexo U, Fig. 21)']}
+};
+
+function abrirModal(n){
+  var s=sesiones[n];
+  document.getElementById('modal-strip').style.background=s.color;
+  document.getElementById('m-num').textContent='Sesión '+n+' de 12';
+  document.getElementById('m-titulo').textContent=s.titulo;
+  document.getElementById('m-badges').innerHTML='<span style="background:'+(s.color=='#2D8653'?'#D4EDDA':s.color=='#1A5C9E'?'#D6EAF8':s.color=='#7B3FA0'?'#E8DAEF':'#FEE8D6')+';color:'+(s.color=='#2D8653'?'#1A5C30':s.color=='#1A5C9E'?'#1A4A7A':s.color=='#7B3FA0'?'#5C2A80':'#C04D10')+';padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700">'+s.tipo+'</span>';
+  document.getElementById('m-desc').textContent=s.desc;
+  var ol=document.getElementById('m-objs');ol.innerHTML='';
+  s.objs.forEach(function(o){var li=document.createElement('li');li.textContent=o;ol.appendChild(li);});
+  var gr=document.getElementById('m-grid');gr.innerHTML='';
+  s.grid.forEach(function(g){gr.innerHTML+='<div class="modal-item"><label>'+g.l+'</label><p>'+g.v+'</p></div>';});
+  var rr=document.getElementById('m-recs');rr.innerHTML='';
+  s.recs.forEach(function(r){rr.innerHTML+='<span class="modal-rec">'+r+'</span>';});
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function cerrarModal(e){
+  if(!e||e.target===document.getElementById('modal')){
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrarModal();});
+</script>
+</body>
+</html>
